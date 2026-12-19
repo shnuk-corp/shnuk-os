@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noodp,notranslate,none">
+<meta name="googlebot" content="noindex,nofollow,noarchive">
+<meta name="yandex" content="none">
+<meta name="referrer" content="strict-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Shnuk OS</title>
+<link rel="icon" href="logo.png">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('shnuk-theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+  window.__shnukFail = function (title, detail, list) {
+    var b = document.getElementById('boot');
+    if (!b) return;
+    b.classList.remove('done');
+    b.style.background = '#000';
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+    b.innerHTML =
+      '<div class="boot-err">' +
+      '<img src="logo.png" alt="" onerror="this.style.visibility=\'hidden\'">' +
+      '<div class="boot-err-t">' + esc(title) + '</div>' +
+      '<p>' + esc(detail) + '</p>' +
+      (list && list.length ? '<div class="boot-files">' + list.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>' : '') +
+      '<button class="btn" id="boot-retry">перезагрузить</button>' +
+      '<button class="btn ghost" id="boot-reset">сбросить сборку</button>' +
+      '</div>';
+    document.getElementById('boot-retry').onclick = function () { location.reload(); };
+    document.getElementById('boot-reset').onclick = function () {
+      try { localStorage.removeItem('shnuk-core-rev'); } catch (e) {}
+      try {
+        var r = indexedDB.deleteDatabase('shnuk-os');
+        r.onsuccess = r.onerror = r.onblocked = function () { location.reload(); };
+        setTimeout(function () { location.reload(); }, 1200);
+      } catch (e) { location.reload(); }
+    };
+  };
+})();
+</script>
+<style>
+  @font-face{font-family:"Tektur";src:url("Tektur-Medium.ttf") format("truetype");font-weight:500;font-display:swap}
+  @font-face{font-family:"Tektur";src:url("Tektur-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+  *{box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;box-shadow:none!important;text-shadow:none!important;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;width:100%;overflow:hidden;position:fixed;background:#000;touch-action:pan-y;overscroll-behavior:none}
+  body{font-family:"Tektur","Segoe UI",system-ui,-apple-system,sans-serif;font-weight:500;color:#000;-webkit-font-smoothing:antialiased}
+  html[data-theme="dark"] body{color:#eef2f7}
+  #device{position:fixed;inset:0;background:#fff}
+  html[data-theme="dark"] #device{background:#0a0c11}
+  #screen{position:absolute;inset:0;width:100%;height:100%;background:#eef0f3;overflow:hidden}
+  html[data-theme="dark"] #screen{background:#0a0c11}
+  #boot{position:absolute;inset:0;z-index:100;background:#000;display:grid;place-items:center;padding:24px;transition:opacity .45s cubic-bezier(.16,1,.3,1)}
+  #boot>img{width:min(168px,42vw);height:auto;max-height:42vh;object-fit:contain;display:block;animation:bootIn .7s cubic-bezier(.16,1,.3,1) both}
+  @keyframes bootIn{from{opacity:0;filter:blur(14px);transform:scale(.94)}to{opacity:1;filter:blur(0);transform:none}}
+  #boot.done{opacity:0;pointer-events:none}
+  .boot-err{max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;color:#fff}
+  .boot-err img{width:56px;height:56px;object-fit:contain}
+  .boot-err-t{font-size:18px;font-weight:700;line-height:1.25}
+  .boot-err p{font-size:12.5px;color:rgba(255,255,255,.66);line-height:1.55;word-break:break-word}
+  .boot-files{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+  .boot-files span{font-size:10px;letter-spacing:.06em;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);padding:3px 7px}
+  .boot-err .btn{width:100%;height:46px;display:grid;place-items:center;background:#e10600;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .boot-err .btn.ghost{background:rgba(255,255,255,.16)}
+  #fullscreen-gate{position:fixed;inset:0;z-index:9999;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#000}
+  html[data-theme="dark"] #fullscreen-gate{background:#0a0c11;color:#eef2f7}
+  #fullscreen-gate.on{display:flex}
+  .fg-logo{width:96px;height:96px;object-fit:contain}
+  .fg-title{font-size:28px;font-weight:700}
+  .fg-sub{font-size:13px;opacity:.6;line-height:1.6;max-width:420px}
+  .fg-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .fg-actions button{height:44px;padding:0 20px;min-width:170px;background:#e10600;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+  .fg-actions button.ghost{background:rgba(128,128,128,.16);color:inherit}
+</style>
+</head>
+<body>
+<div id="device">
+  <div id="screen" data-motion="on" data-blur="on" data-orient="portrait" data-compact="off" data-press="on" data-edit="off">
+    <div id="wallpaper"></div><div id="home"></div><div id="apps"></div>
+    <div id="edge-left" class="edge"></div><div id="edge-right" class="edge"></div>
+    <header id="statusbar"></header>
+    <div id="drawer" aria-hidden="true"></div>
+    <div id="recents-scrim" class="scrim"></div><div id="recents" aria-hidden="true"></div>
+    <nav id="navbar"><div class="nav-line"></div></nav>
+    <section id="cc" aria-hidden="true"></section>
+    <div id="sheets"></div>
+    <div id="lock" aria-hidden="true"></div><div id="alarm" aria-hidden="true"></div>
+    <div id="dim"></div>
+    <div id="boot"><img src="logo.png" alt="Shnuk OS" onerror="this.style.visibility='hidden'"></div>
+  </div>
+</div>
+
+<div id="fullscreen-gate">
+  <img class="fg-logo" src="logo.png" alt="" onerror="this.style.visibility='hidden'">
+  <div class="fg-title">Shnuk OS</div>
+  <div class="fg-sub">Для более удобного использования системы рекомендуется открыть её в полноэкранном режиме.</div>
+  <div class="fg-actions"><button id="fg-enter">открыть во весь экран</button><button class="ghost" id="fg-skip">пропустить</button></div>
+</div>
+
+<script>
+(function () {
+  var s = document.createElement('script');
+  s.src = 'loader.js?v=' + Date.now();
+  s.onerror = function () {
+    window.__shnukFail('Установщик не найден', 'Рядом с index.html нет файла loader.js. Скопируйте все файлы системы в одну папку.', ['loader.js']);
+  };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>
